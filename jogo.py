@@ -34,15 +34,43 @@ st.set_page_config(page_title="Lab Neuro Buriti", layout="wide", initial_sidebar
 def carregar_estilo_experimental():
     st.markdown("""
         <style>
-            html, body, [class*="ViewMetaData"] { font-size: 18px !important; }
-            #MainMenu {visibility: hidden;} header {visibility: hidden;} footer {visibility: hidden;}
-            .stApp { background-color: #121212; color: #FFFFFF; }
-            .section-title { color: #00FFAA; font-size: 24px; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #00FFAA; }
-            div.stButton > button {
-                height: 350px !important; font-size: 30px !important; font-weight: bold !important;
-                background-color: #1E1E1E !important; color: white !important;
-                border: 3px solid #333333 !important; border-radius: 20px !important;
+            /* Altera a cor de todos os textos base para azul claro */
+            html, body, [class*="ViewMetaData"], p, span, label { 
+                font-size: 18px !important; 
+                color: #00BFFF !important; 
             }
+            
+            #MainMenu {visibility: hidden;} header {visibility: hidden;} footer {visibility: hidden;}
+            
+            /* Fundo do App */
+            .stApp { background-color: #121212; }
+            
+            /* Títulos das Seções */
+            .section-title { 
+                color: #1E90FF; 
+                font-size: 24px; 
+                font-weight: bold; 
+                margin-bottom: 20px; 
+                border-bottom: 2px solid #1E90FF; 
+            }
+            
+            /* Títulos Principais (H1, H2, H3) */
+            h1, h2, h3 { color: #1E90FF !important; }
+
+            /* Estilo dos Botões */
+            div.stButton > button {
+                height: 350px !important; 
+                font-size: 30px !important; 
+                font-weight: bold !important;
+                background-color: #1E1E1E !important; 
+                color: #00BFFF !important; /* Texto do botão em azul */
+                border: 3px solid #1E90FF !important; 
+                border-radius: 20px !important;
+            }
+            
+            /* Ajuste para inputs de texto e números para aparecerem em azul */
+            input { color: #00BFFF !important; }
+            
             [data-testid="stSidebar"] { display: none; }
         </style>
         """, unsafe_allow_html=True)
@@ -54,7 +82,7 @@ if 'fase' not in st.session_state:
 if st.session_state['fase'] == "CONFIG":
     carregar_estilo_experimental()
     st.markdown("<style>[data-testid='stSidebar'] { display: block !important; }</style>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center; color: #00FFAA;'>PAINEL DO EXPERIMENTADOR</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center;'>PAINEL DO EXPERIMENTADOR</h1>", unsafe_allow_html=True)
     
     with st.sidebar:
         st.header("SESSÃO")
@@ -106,7 +134,8 @@ elif st.session_state['fase'] == "EXECUCAO":
             st.markdown("<br><br>", unsafe_allow_html=True)
             _, centro, _ = st.columns([0.5, 9, 0.5])
             with centro:
-                st.markdown(f"<p style='text-align:center; color:#555;'>{idx+1} / {len(st.session_state['perguntas'])}</p>", unsafe_allow_html=True)
+                # Texto de progresso em cinza azulado para visibilidade
+                st.markdown(f"<p style='text-align:center; color:#4682B4;'>{idx+1} / {len(st.session_state['perguntas'])}</p>", unsafe_allow_html=True)
                 c1, c2 = st.columns(2, gap="medium")
                 if c1.button(f"{p['V_Im']:.2f} {p['Moeda']}\n({p['Ext_Im']} {p['Moeda']})\n\nAGORA", key=f"im_{idx}", use_container_width=True):
                     p['Escolha'] = "Imediata"; st.session_state['respostas'].append(p); cont.empty(); time.sleep(0.3); st.session_state['indice'] += 1; st.rerun()
@@ -115,17 +144,19 @@ elif st.session_state['fase'] == "EXECUCAO":
     else:
         st.session_state['fase'] = "AGRADECIMENTO"; st.rerun()
 
-# --- TELA 3: AGRADECIMENTO (TELA BRANCA) ---
+# --- TELA 3: AGRADECIMENTO (TELA BRANCA COM LETRAS AZUIS) ---
 elif st.session_state['fase'] == "AGRADECIMENTO":
     st.markdown("""
         <style>
-            .stApp { background-color: #FFFFFF !important; color: #000000 !important; }
-            h1 { color: #000000 !important; margin-top: 200px !important; }
+            .stApp { background-color: #FFFFFF !important; }
+            h1, h3, p { color: #1E90FF !important; text-align: center !important; }
+            h1 { margin-top: 200px !important; }
+            button p { color: #FFFFFF !important; } /* Garante que o texto dentro do botão de agradecimento seja legível se o botão for azul */
         </style>
     """, unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center;'>MUITO BEM, VOCÊ FINALIZOU!</h1>", unsafe_allow_html=True)
-    st.markdown("<h3 style='text-align: center; color: black;'>Agradecemos sua participação.</h3>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: gray;'>Aguarde o pesquisador para prosseguir.</p>", unsafe_allow_html=True)
+    st.markdown("<h1>MUITO BEM, VOCÊ FINALIZOU!</h1>", unsafe_allow_html=True)
+    st.markdown("<h3>Agradecemos sua participação.</h3>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #4682B4 !important;'>Aguarde o pesquisador para prosseguir.</p>", unsafe_allow_html=True)
     if st.button("PROSSEGUIR PARA RESULTADOS (PESQUISADOR)"):
         st.session_state['fase'] = "ANALISE"; st.rerun()
 
@@ -136,7 +167,6 @@ elif st.session_state['fase'] == "ANALISE":
     st.title("RELATÓRIO CIENTÍFICO")
     df = pd.DataFrame(st.session_state['respostas'])
     
-    # Cálculo k e AUC
     atrasos = sorted(df['Dias'].unique())
     pontos_y = []
     for d in atrasos:
@@ -153,19 +183,21 @@ elif st.session_state['fase'] == "ANALISE":
         auc = calcular_auc(atrasos, pontos_y)
 
     c1, c2 = st.columns(2)
-    c1.metric("Grau de Impulsividade (k)", f"{k:.5f}")
-    c2.metric("Área Sob a Curva (AUC)", f"{auc:.4f}")
+    with c1:
+        st.metric("Grau de Impulsividade (k)", f"{k:.5f}")
+    with c2:
+        st.metric("Área Sob a Curva (AUC)", f"{auc:.4f}")
 
     if HAS_MATH:
         fig, ax = plt.subplots(figsize=(10, 4))
         fig.patch.set_facecolor('#121212')
         ax.set_facecolor('#121212')
-        ax.plot(atrasos, pontos_y, 'co', markersize=10, label="Indiferença")
+        ax.plot(atrasos, pontos_y, 'co', markersize=10, label="Indiferença", color='#00BFFF')
         d_lin = np.linspace(0, max(atrasos), 100)
-        ax.plot(d_lin, modelo_hiperbolico(d_lin, k), 'r--', label="Curva Hiperbólica")
-        ax.tick_params(colors='white')
-        ax.set_xlabel("Dias", color="white")
-        ax.set_ylabel("Valor Relativo", color="white")
+        ax.plot(d_lin, modelo_hiperbolico(d_lin, k), 'r--', label="Curva Hiperbólica", color='#1E90FF')
+        ax.tick_params(colors='#00BFFF')
+        ax.set_xlabel("Dias", color="#00BFFF")
+        ax.set_ylabel("Valor Relativo", color="#00BFFF")
         st.pyplot(fig)
 
     st.markdown("### Tabela de Dados Brutos")
